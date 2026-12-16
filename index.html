@@ -56,6 +56,17 @@ body.on .bulb{fill:var(--lc);stroke:var(--lc);stroke-width:6;stroke-opacity:.3;a
 .bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s}
 .amt{background-size:200% 200%;animation:sh 6s ease infinite}@keyframes sh{50%{background-position:100% 50%}}
+/* Participantes con fotografía real de Google */
+.av{object-fit:cover;overflow:hidden;border:2px solid #ffffff20;box-shadow:0 3px 12px #0005}
+.participants-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.participant{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid var(--bd);border-radius:15px;background:linear-gradient(145deg,#ffffff0a,#ffffff03);transition:transform .2s,border-color .2s,background .2s}
+.participant:hover{transform:translateY(-2px);border-color:var(--ac);background:hsl(var(--h) 60% 30%/.16)}
+.participant .av{width:43px;height:43px;margin:0;font-size:1rem}
+.participant-info{min-width:0;flex:1}.participant-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.participant-state{font-size:.74rem;color:var(--mu);margin-top:3px}.participant-state.done{color:var(--ok)}
+.participant .btn.sm{padding:6px 9px;min-width:32px}
+@media(max-width:390px){.participants-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.participant{transition:none}.participant:hover{transform:none}}
 </style></head><body><main id="app"></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -77,7 +88,14 @@ try{const h=localStorage.getItem("h");if(h)document.documentElement.style.setPro
 const HUES=[45,182,345,150,220];let step=-1;
 const setHue=h=>{document.documentElement.style.setProperty("--h",h);try{localStorage.setItem("h",h)}catch(e){}};
 function confetti(){for(let i=0;i<40;i++){const e=document.createElement("span");e.className="cf";e.textContent=["🎁","✨","🎄","⭐","🎉"][i%5];e.style.cssText=`left:${Math.random()*100}%;animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.6}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
-const av=n=>`<i class="av" style="--a:${[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360}">${esc((n[0]||"?").toUpperCase())}</i>`;
+const av=(n,photoURL="")=>{
+const safePhoto=typeof photoURL==="string"&&/^https:\/\//i.test(photoURL)?esc(photoURL):"";
+const hue=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
+const initial=esc((n[0]||"?").toUpperCase());
+return safePhoto
+ ?`<img class="av" src="${safePhoto}" alt="Foto de ${esc(n)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'"><i class="av" style="--a:${hue};display:none">${initial}</i>`
+ :`<i class="av" style="--a:${hue}">${initial}</i>`;
+};
 (()=>{const d=document.createElement("div");d.className="snow";for(let i=0;i<28;i++){const e=document.createElement("span"),z=2+Math.random()*4;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;d.appendChild(e)}document.body.appendChild(d)})();
 const BP=[[122,66],[140,92],[106,108],[156,108],[118,125],[146,138],[88,160],[172,162],[130,160],[100,190],[150,200],[70,225],[190,225],[125,222],[168,182]];
 function login(){$.innerHTML=`<div class="lg"><div class="lt">Amigo Secreto</div><div class="lamp"><svg viewBox="0 0 260 330"><defs><radialGradient id="g"><stop offset="0" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity=".45"/><stop offset="1" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity="0"/></radialGradient></defs>
@@ -114,7 +132,15 @@ const v=id=>document.getElementById(id).value;
 
 function openEvent(){
 unsubs.push(onSnapshot(doc(db,"events",EID),s=>{ev=s.exists()?s.data():false;render()}));
-unsubs.push(onSnapshot(collection(db,"events",EID,"people"),s=>{people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));render()}));
+unsubs.push(onSnapshot(collection(db,"events",EID,"people"),s=>{
+people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));
+render();
+// Cada participante actualiza únicamente su propia foto al entrar con Google.
+const mine=people.find(p=>p.claimedBy===user.uid);
+if(mine&&user.photoURL&&mine.photoURL!==user.photoURL){
+ updateDoc(doc(db,"events",EID,"people",mine.id),{photoURL:user.photoURL,photoUpdatedAt:serverTimestamp()}).catch(e=>console.warn("No se pudo actualizar la foto de Google",e));
+}
+}));
 }
 
 function render(){
@@ -125,7 +151,7 @@ const me=people.find(p=>p.claimedBy===user.uid),isAdmin=ev.adminUid===user.uid;
 q("hdr").innerHTML=`<h1>🎁 ${esc(ev.name)}</h1><p class="mu">${esc(user.email)} · <a href="./">inicio</a> · <a href="#" data-a="hue">🎨 color</a> · <a href="#" data-a="out">salir</a></p>
 <div class="amt">🎄 Monto mínimo del regalo<b>S/ ${ev.amount}</b></div><div class="mu" style="margin:12px 2px 0">👥 ${people.filter(p=>p.claimedBy).length} de ${people.length} ya eligieron su nombre</div><div class="bar"><i style="width:${people.length?people.filter(p=>p.claimedBy).length*100/people.length:0}%"></i></div>`;
 // elegir nombre
-q("pick").innerHTML=me?`<div class="card hi">${av(me.name)}<div>Hola, <b>${esc(me.name)}</b> 👋<div class="mu">${ev.drawn?"Rasca tu tarjeta más abajo ✨":"Marca lo que te gustaría recibir 🎯"}</div></div></div>`:`<div class="card"><h2>¿Quién eres?</h2><p class="mu">Elige tu nombre (solo una vez).</p>${people.filter(p=>!p.claimedBy).map(p=>`<button class="pick" data-a="claim" data-id="${p.id}">${av(p.name)}${esc(p.name)}</button>`).join("")||"<p class='mu'>Todos los nombres ya fueron elegidos.</p>"}</div>`;
+q("pick").innerHTML=me?`<div class="card hi">${av(me.name,me.photoURL||user.photoURL)}<div>Hola, <b>${esc(me.name)}</b> 👋<div class="mu">${ev.drawn?"Rasca tu tarjeta más abajo ✨":"Marca lo que te gustaría recibir 🎯"}</div></div></div>`:`<div class="card"><h2>¿Quién eres?</h2><p class="mu">Elige tu nombre (solo una vez).</p>${people.filter(p=>!p.claimedBy).map(p=>`<button class="pick" data-a="claim" data-id="${p.id}">${av(p.name)}${esc(p.name)}</button>`).join("")||"<p class='mu'>Todos los nombres ya fueron elegidos.</p>"}</div>`;
 // lista de deseos (no se redibuja mientras escribes)
 if(me){const w=q("wish"),typing=w.querySelector("input:focus");
 if(!typing){const items=[...CAT,...(me.custom||[])];
@@ -141,7 +167,7 @@ if(isAdmin)q("adm").innerHTML=`<div class="card"><h2>👑 Organizador</h2>
 <p class="mu">Enlace para compartir:</p><input readonly value="${location.origin+location.pathname}?e=${EID}" onclick="this.select()">
 <button class="btn sm g" data-a="copy">Copiar enlace</button>
 <h2 style="margin-top:16px">Participantes (${people.length})</h2>
-${people.map(p=>`<div class="row" style="padding:4px 0"><span>${av(p.name)}${esc(p.name)} ${p.claimedBy?"✅":"⏳"}</span>${!ev.drawn&&!p.claimedBy?`<button class="btn sm g" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}
+<div class="participants-grid">${people.map(p=>`<div class="participant">${av(p.name,p.photoURL)}<div class="participant-info"><div class="participant-name">${esc(p.name)}</div><div class="participant-state ${p.claimedBy?"done":""}">${p.claimedBy?"✓ Cuenta vinculada":"◷ Pendiente"}</div></div>${!ev.drawn&&!p.claimedBy?`<button class="btn sm g" aria-label="Eliminar ${esc(p.name)}" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}</div>
 ${ev.drawn?`<p class="ok">✔ Sorteo realizado. Ni tú puedes ver quién le tocó a quién.</p>`:`<textarea id="np" rows="3" placeholder="Agregar más nombres (uno por línea)"></textarea><button class="btn sm g" data-a="addp">Agregar nombres</button>
 <button class="btn" style="margin-top:14px" data-a="draw">🎲 Hacer el sorteo</button>`}</div>`;
 }
@@ -172,7 +198,7 @@ const acts={
 login:()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.message)),
 out:()=>signOut(auth),hue(){const i=(HUES.indexOf(Number(getComputedStyle(document.documentElement).getPropertyValue("--h")))+1)%HUES.length;setHue(HUES[i])},create,
 async claim(el){if(people.some(p=>p.claimedBy===user.uid))return;const r=doc(db,"events",EID,"people",el.dataset.id);
-try{await runTransaction(db,async t=>{const s=await t.get(r);if(s.data().claimedBy)throw Error("Ese nombre ya fue elegido.");t.update(r,{claimedBy:user.uid})})}catch(e){alert(e.message)}},
+try{await runTransaction(db,async t=>{const s=await t.get(r);if(s.data().claimedBy)throw Error("Ese nombre ya fue elegido.");t.update(r,{claimedBy:user.uid,photoURL:user.photoURL||null,displayName:user.displayName||null})})}catch(e){alert(e.message)}},
 async wish(el){const me=people.find(p=>p.claimedBy===user.uid);await updateDoc(doc(db,"events",EID,"people",me.id),{wishes:el.checked?arrayUnion(el.dataset.w):arrayRemove(el.dataset.w)})},
 async addw(){const i=q("nw"),t=i.value.trim();if(!t)return;const me=people.find(p=>p.claimedBy===user.uid);i.value="";
 await updateDoc(doc(db,"events",EID,"people",me.id),{wishes:arrayUnion(t),custom:arrayUnion(t)});const w=q("wish");w.innerHTML="";render()},
