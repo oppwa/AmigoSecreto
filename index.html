@@ -56,17 +56,32 @@ body.on .bulb{fill:var(--lc);stroke:var(--lc);stroke-width:6;stroke-opacity:.3;a
 .bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s}
 .amt{background-size:200% 200%;animation:sh 6s ease infinite}@keyframes sh{50%{background-position:100% 50%}}
-/* Participantes con fotografía real de Google */
+main{max-width:720px}
+.card{background:linear-gradient(160deg,#1c1c25,#121218);border-color:#ffffff14}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px}
+.brand{font:600 .8rem Georgia,serif;letter-spacing:.25em;text-transform:uppercase;color:var(--ac)}
+.nav{display:flex;gap:6px}.nav a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff0d;border:1px solid var(--bd);text-decoration:none;font-size:1rem}
+.hero{margin:6px 0 4px}.hero h1{font-size:2.3rem;line-height:1.1;margin:.1em 0 .4em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.st{background:#ffffff08;border:1px solid var(--bd);border-radius:14px;padding:10px 12px}
+.st span{display:block;font-size:.7rem;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}.st b{font-size:1.1rem}
+.st:first-child{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#14110a;box-shadow:0 0 24px hsl(var(--h) 90% 55%/.3)}.st:first-child span{color:#14110acc}.st:first-child b{font-size:1.5rem}
+.steps{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto}
+.steps .s{flex:1;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.72rem;color:var(--mu);text-align:center}
+.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bd);font-weight:700;font-size:.8rem}
+.steps .d i{background:var(--ok);color:#0b2a12}.steps .d{color:var(--tx)}
+.steps .c i{background:var(--ac);color:#14110a;box-shadow:0 0 14px var(--ac);animation:pl 1.6s infinite}.steps .c{color:var(--ac)}
+.scr .rv .av{width:56px;height:56px;margin:0 0 6px;font-size:1.4rem;border-color:#0003}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ac);color:#14110a;padding:10px 18px;border-radius:99px;font-weight:700;z-index:20;animation:in .3s both}
 .av{object-fit:cover;overflow:hidden;border:2px solid #ffffff20;box-shadow:0 3px 12px #0005}
 .participants-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.participant{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid var(--bd);border-radius:15px;background:linear-gradient(145deg,#ffffff0a,#ffffff03);transition:transform .2s,border-color .2s,background .2s}
-.participant:hover{transform:translateY(-2px);border-color:var(--ac);background:hsl(var(--h) 60% 30%/.16)}
-.participant .av{width:43px;height:43px;margin:0;font-size:1rem}
+.participant{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid var(--bd);border-radius:15px;background:#ffffff06;transition:transform .2s,border-color .2s}
+.participant:hover{transform:translateY(-2px);border-color:var(--ac)}.participant .av{width:43px;height:43px;margin:0}
 .participant-info{min-width:0;flex:1}.participant-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.participant-state{font-size:.74rem;color:var(--mu);margin-top:3px}.participant-state.done{color:var(--ok)}
-.participant .btn.sm{padding:6px 9px;min-width:32px}
+.participant-state{font-size:.74rem;color:var(--mu);margin-top:3px}.participant-state.done{color:var(--ok)}.participant .btn.sm{padding:6px 9px}
 @media(max-width:390px){.participants-grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.participant{transition:none}.participant:hover{transform:none}}
+.row.g8{gap:10px;margin:8px 0}
+@media(min-width:640px){.participants-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><main id="app"></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -88,14 +103,7 @@ try{const h=localStorage.getItem("h");if(h)document.documentElement.style.setPro
 const HUES=[45,182,345,150,220];let step=-1;
 const setHue=h=>{document.documentElement.style.setProperty("--h",h);try{localStorage.setItem("h",h)}catch(e){}};
 function confetti(){for(let i=0;i<40;i++){const e=document.createElement("span");e.className="cf";e.textContent=["🎁","✨","🎄","⭐","🎉"][i%5];e.style.cssText=`left:${Math.random()*100}%;animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.6}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
-const av=(n,photoURL="")=>{
-const safePhoto=typeof photoURL==="string"&&/^https:\/\//i.test(photoURL)?esc(photoURL):"";
-const hue=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
-const initial=esc((n[0]||"?").toUpperCase());
-return safePhoto
- ?`<img class="av" src="${safePhoto}" alt="Foto de ${esc(n)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'"><i class="av" style="--a:${hue};display:none">${initial}</i>`
- :`<i class="av" style="--a:${hue}">${initial}</i>`;
-};
+const av=(n,u="")=>{const hue=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360,ini=esc((n[0]||"?").toUpperCase()),ph=typeof u==="string"&&/^https:\/\//i.test(u)?esc(u):"";return ph?`<img class="av" src="${ph}" alt="Foto de ${esc(n)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'"><i class="av" style="--a:${hue};display:none">${ini}</i>`:`<i class="av" style="--a:${hue}">${ini}</i>`};
 (()=>{const d=document.createElement("div");d.className="snow";for(let i=0;i<28;i++){const e=document.createElement("span"),z=2+Math.random()*4;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;d.appendChild(e)}document.body.appendChild(d)})();
 const BP=[[122,66],[140,92],[106,108],[156,108],[118,125],[146,138],[88,160],[172,162],[130,160],[100,190],[150,200],[70,225],[190,225],[125,222],[168,182]];
 function login(){$.innerHTML=`<div class="lg"><div class="lt">Amigo Secreto</div><div class="lamp"><svg viewBox="0 0 260 330"><defs><radialGradient id="g"><stop offset="0" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity=".45"/><stop offset="1" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity="0"/></radialGradient></defs>
@@ -132,42 +140,39 @@ const v=id=>document.getElementById(id).value;
 
 function openEvent(){
 unsubs.push(onSnapshot(doc(db,"events",EID),s=>{ev=s.exists()?s.data():false;render()}));
-unsubs.push(onSnapshot(collection(db,"events",EID,"people"),s=>{
-people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));
-render();
-// Cada participante actualiza únicamente su propia foto al entrar con Google.
-const mine=people.find(p=>p.claimedBy===user.uid);
-if(mine&&user.photoURL&&mine.photoURL!==user.photoURL){
- updateDoc(doc(db,"events",EID,"people",mine.id),{photoURL:user.photoURL,photoUpdatedAt:serverTimestamp()}).catch(e=>console.warn("No se pudo actualizar la foto de Google",e));
-}
-}));
+unsubs.push(onSnapshot(collection(db,"events",EID,"people"),s=>{people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));render();const mn=people.find(p=>p.claimedBy===user.uid);if(mn&&user.photoURL&&mn.photoURL!==user.photoURL)updateDoc(doc(db,"events",EID,"people",mn.id),{photoURL:user.photoURL,photoUpdatedAt:serverTimestamp()}).catch(e=>console.warn(e))}));
 }
 
+const IC={"Funda de celular":"📱","Peluche":"🧸","Taza":"☕","Audífonos":"🎧","Reloj":"⌚","Billetera":"👛","Termo":"🥤","Perfume":"🌸","Chocolates":"🍫","Polo / casaca":"👕","Libro":"📚","Cargador portátil":"🔋"};
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const steps=(me,ev)=>{const a=[["Elige tu nombre",!!me],["Arma tu lista",!!me&&(me.wishes||[]).length>0],["Sorteo",!!ev.drawn],["Rasca tu tarjeta",revealed]],c=a.findIndex(x=>!x[1]);return `<div class="steps">${a.map((x,i)=>`<div class="s ${x[1]?"d":i===c?"c":""}"><i>${x[1]?"✓":i+1}</i><span>${x[0]}</span></div>`).join("")}</div>`};
 function render(){
 if(ev===null)return;
 if(ev===false){$.innerHTML=`<div class="card">Este evento no existe. <a href="./">Volver</a></div>`;return}
-if(!document.getElementById("hdr")){$.innerHTML=`<div id="hdr"></div><div id="pick"></div><div id="wish"></div><div id="card"></div><div id="adm"></div>`;cardBuilt=false}
+if(!document.getElementById("hdr")){$.innerHTML=`<div id="hdr"></div><div id="pick"></div><div id="wish"></div><div id="card"></div><div id="ros"></div><div id="adm"></div>`;cardBuilt=false}
 const me=people.find(p=>p.claimedBy===user.uid),isAdmin=ev.adminUid===user.uid;
-q("hdr").innerHTML=`<h1>🎁 ${esc(ev.name)}</h1><p class="mu">${esc(user.email)} · <a href="./">inicio</a> · <a href="#" data-a="hue">🎨 color</a> · <a href="#" data-a="out">salir</a></p>
-<div class="amt">🎄 Monto mínimo del regalo<b>S/ ${ev.amount}</b></div><div class="mu" style="margin:12px 2px 0">👥 ${people.filter(p=>p.claimedBy).length} de ${people.length} ya eligieron su nombre</div><div class="bar"><i style="width:${people.length?people.filter(p=>p.claimedBy).length*100/people.length:0}%"></i></div>`;
+const nj=people.filter(p=>p.claimedBy).length,nt=people.length;
+q("hdr").innerHTML=`<div class="top"><span class="brand">🎁 Amigo Secreto</span><span class="nav"><a href="./" title="Inicio">🏠</a><a href="#" data-a="hue" title="Cambiar color">🎨</a><a href="#" data-a="out" title="Salir">⎋</a></span></div>
+<div class="hero"><div class="mu">${esc(user.email)}</div><h1>${esc(ev.name)}</h1>
+<div class="stats"><div class="st"><span>Regalo mínimo</span><b>S/ ${ev.amount}</b></div><div class="st"><span>Participantes</span><b>${nj}/${nt}</b></div><div class="st"><span>Sorteo</span><b>${ev.drawn?"✅ Hecho":"⏳ Pendiente"}</b></div></div>
+<div class="bar"><i style="width:${nt?nj*100/nt:0}%"></i></div></div>${steps(me,ev)}`;
 // elegir nombre
 q("pick").innerHTML=me?`<div class="card hi">${av(me.name,me.photoURL||user.photoURL)}<div>Hola, <b>${esc(me.name)}</b> 👋<div class="mu">${ev.drawn?"Rasca tu tarjeta más abajo ✨":"Marca lo que te gustaría recibir 🎯"}</div></div></div>`:`<div class="card"><h2>¿Quién eres?</h2><p class="mu">Elige tu nombre (solo una vez).</p>${people.filter(p=>!p.claimedBy).map(p=>`<button class="pick" data-a="claim" data-id="${p.id}">${av(p.name)}${esc(p.name)}</button>`).join("")||"<p class='mu'>Todos los nombres ya fueron elegidos.</p>"}</div>`;
 // lista de deseos (no se redibuja mientras escribes)
 if(me){const w=q("wish"),typing=w.querySelector("input:focus");
 if(!typing){const items=[...CAT,...(me.custom||[])];
-w.innerHTML=`<div class="card"><h2>🎯 Lo que me gustaría recibir</h2><div class="chips">${items.map(i=>`<label class="k"><input type="checkbox" data-a="wish" data-w="${esc(i)}" ${(me.wishes||[]).includes(i)?"checked":""}> ${esc(i)}</label>`).join("")}
+w.innerHTML=`<div class="card"><h2>🎯 Lo que me gustaría recibir <span class="mu">${(me.wishes||[]).length} elegidos</span></h2><div class="chips">${items.map(i=>`<label class="k"><input type="checkbox" data-a="wish" data-w="${esc(i)}" ${(me.wishes||[]).includes(i)?"checked":""}> ${IC[i]||"🎁"} ${esc(i)}</label>`).join("")}
 </div><div class="row" style="margin-top:12px"><input id="nw" placeholder="¿Otra cosa? Agrégala" style="margin:0"><button class="btn sm" data-a="addw">Agregar</button></div></div>`}}
 else q("wish").innerHTML="";
 // tarjeta para raspar
 if(me&&ev.drawn&&!cardBuilt){cardBuilt=true;buildCard(me)}
 if(!ev.drawn&&me)q("card").innerHTML=`<div class="card mu" style="text-align:center">⏳ El sorteo aún no se realizó. Vuelve cuando el organizador lo haga.</div>`;
 if(revealed&&target){const t=people.find(p=>p.id===target.id);document.getElementById("tw")&&(document.getElementById("tw").innerHTML=(t&&t.wishes&&t.wishes.length)?t.wishes.map(x=>`<span class="tag">${esc(x)}</span>`).join(""):"<span class='mu'>Aún no eligió qué le gustaría.</span>")}
+q("ros").innerHTML=`<div class="card"><h2>👥 Participantes <span class="mu">${nj} de ${nt} ya entraron</span></h2><div class="participants-grid">${people.map(p=>`<div class="participant">${av(p.name,p.photoURL)}<div class="participant-info"><div class="participant-name">${esc(p.name)}${p.claimedBy===user.uid?" (tú)":""}</div><div class="participant-state ${p.claimedBy?"done":""}">${p.claimedBy?"✓ Ya entró":"◷ Pendiente"}</div></div>${isAdmin&&!ev.drawn&&!p.claimedBy?`<button class="btn sm g" aria-label="Eliminar ${esc(p.name)}" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}</div></div>`;
 // panel admin
 if(isAdmin)q("adm").innerHTML=`<div class="card"><h2>👑 Organizador</h2>
 <p class="mu">Enlace para compartir:</p><input readonly value="${location.origin+location.pathname}?e=${EID}" onclick="this.select()">
-<button class="btn sm g" data-a="copy">Copiar enlace</button>
-<h2 style="margin-top:16px">Participantes (${people.length})</h2>
-<div class="participants-grid">${people.map(p=>`<div class="participant">${av(p.name,p.photoURL)}<div class="participant-info"><div class="participant-name">${esc(p.name)}</div><div class="participant-state ${p.claimedBy?"done":""}">${p.claimedBy?"✓ Cuenta vinculada":"◷ Pendiente"}</div></div>${!ev.drawn&&!p.claimedBy?`<button class="btn sm g" aria-label="Eliminar ${esc(p.name)}" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}</div>
+<div class="row g8"><button class="btn sm g" data-a="copy">📋 Copiar enlace</button><button class="btn sm" data-a="wa">💬 Compartir por WhatsApp</button></div>
 ${ev.drawn?`<p class="ok">✔ Sorteo realizado. Ni tú puedes ver quién le tocó a quién.</p>`:`<textarea id="np" rows="3" placeholder="Agregar más nombres (uno por línea)"></textarea><button class="btn sm g" data-a="addp">Agregar nombres</button>
 <button class="btn" style="margin-top:14px" data-a="draw">🎲 Hacer el sorteo</button>`}</div>`;
 }
@@ -178,7 +183,7 @@ const s=await getDoc(doc(db,"events",EID,"assign",me.id));
 if(!s.exists()){q("card").innerHTML=`<div class="card mu">No se encontró tu asignación.</div>`;return}
 target={id:s.data().targetId,name:s.data().targetName};
 q("card").innerHTML=`<div class="card" style="text-align:center"><h2>Tu amigo secreto es…</h2><p class="mu">Rasca la tarjeta 👇</p>
-<div class="scr"><div class="rv">🎁<b>${esc(target.name)}</b><span class="mu">Regalo mínimo S/ ${ev.amount}</span></div><canvas id="cv" width="300" height="170"></canvas></div>
+<div class="scr"><div class="rv">${av(target.name,(people.find(p=>p.id===target.id)||{}).photoURL)}<b>${esc(target.name)}</b><span class="mu">Regalo mínimo S/ ${ev.amount}</span></div><canvas id="cv" width="300" height="170"></canvas></div>
 <div id="twb" style="display:none"><h2>Lo que le gustaría 🎯</h2><div id="tw"></div></div></div>`;
 const c=q("cv"),x=c.getContext("2d"),g=x.createLinearGradient(0,0,300,170);
 g.addColorStop(0,"#b8b8c4");g.addColorStop(.5,"#e6e6ee");g.addColorStop(1,"#a5a5b3");x.fillStyle=g;x.fillRect(0,0,300,170);
@@ -202,7 +207,8 @@ try{await runTransaction(db,async t=>{const s=await t.get(r);if(s.data().claimed
 async wish(el){const me=people.find(p=>p.claimedBy===user.uid);await updateDoc(doc(db,"events",EID,"people",me.id),{wishes:el.checked?arrayUnion(el.dataset.w):arrayRemove(el.dataset.w)})},
 async addw(){const i=q("nw"),t=i.value.trim();if(!t)return;const me=people.find(p=>p.claimedBy===user.uid);i.value="";
 await updateDoc(doc(db,"events",EID,"people",me.id),{wishes:arrayUnion(t),custom:arrayUnion(t)});const w=q("wish");w.innerHTML="";render()},
-copy(){navigator.clipboard.writeText(location.origin+location.pathname+"?e="+EID);alert("Enlace copiado ✅")},
+copy(){navigator.clipboard.writeText(location.origin+location.pathname+"?e="+EID);toast("Enlace copiado ✅")},
+wa(){open("https://wa.me/?text="+encodeURIComponent("🎁 ¡Amigo Secreto "+ev.name+"! Entra, elige tu nombre y arma tu lista de deseos 👉 "+location.origin+location.pathname+"?e="+EID+"\n💰 Monto mínimo: S/ "+ev.amount))},
 async del(el){await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js").then(m=>m.deleteDoc(doc(db,"events",EID,"people",el.dataset.id)))},
 async addp(){const names=v("np").split("\n").map(x=>x.trim()).filter(Boolean);if(!names.length)return;const b=writeBatch(db);
 names.forEach(n=>b.set(doc(collection(db,"events",EID,"people")),{name:n,claimedBy:null,wishes:[],custom:[]}));await b.commit()},
