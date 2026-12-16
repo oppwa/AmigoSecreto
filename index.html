@@ -30,7 +30,7 @@ import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}fro
 import{getFirestore,doc,collection,addDoc,getDoc,getDocs,updateDoc,onSnapshot,query,where,writeBatch,runTransaction,serverTimestamp,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 👇 PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Configuración del proyecto > Tus apps > Web)
-const firebaseConfig={apiKey:"TU_API_KEY",authDomain:"TU_PROYECTO.firebaseapp.com",projectId:"TU_PROYECTO",appId:"TU_APP_ID"};
+const firebaseConfig={apiKey:"AIzaSyBj0r55wT3WbUuq4Y4Iduklkd_wFsMRZws",authDomain:"amigosecreto-9723d.firebaseapp.com",projectId:"amigosecreto-9723d",storageBucket:"amigosecreto-9723d.firebasestorage.app",messagingSenderId:"992566648423",appId:"1:992566648423:web:474af7d2eec7b4cab6bec2"};
 
 const CAT=["Funda de celular","Peluche","Taza","Audífonos","Reloj","Billetera","Termo","Perfume","Chocolates","Polo / casaca","Libro","Cargador portátil"];
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
