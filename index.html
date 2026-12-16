@@ -37,6 +37,25 @@ label.k input{width:16px;height:16px;margin:0;accent-color:var(--ac)}
 @keyframes pl{50%{opacity:.35}}
 .lc{width:100%;max-width:340px;text-align:center;animation:none;opacity:0;transform:translateY(20px) scale(.97);pointer-events:none;transition:.6s}
 body.on .lc{opacity:1;transform:none;pointer-events:auto}
+
+main{position:relative;z-index:1}
+h1{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow span{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(108vh) translateX(30px)}}
+.cf{position:fixed;top:-30px;font-size:22px;pointer-events:none;z-index:9;animation:fall linear forwards}
+#star{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .18s}
+#star polygon{fill:#3a3a44;transition:fill .4s,filter .4s}
+body.on #star polygon{fill:var(--ac);filter:drop-shadow(0 0 8px var(--ac))}
+.bulb{--lc:hsl(calc(var(--h) + var(--i)*47) 95% 62%);fill:#2a2a30;transition:fill .5s}
+body.on .bulb{fill:var(--lc);stroke:var(--lc);stroke-width:6;stroke-opacity:.3;animation:tw 1.4s infinite;animation-delay:calc(var(--i)*.17s)}
+@keyframes tw{50%{opacity:.35}}
+.av{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#14110a;background:hsl(var(--a) 80% 65%);margin-right:10px;flex:none}
+.pick{display:flex;align-items:center}
+.hi{display:flex;align-items:center}.hi .av{width:46px;height:46px;font-size:1.3rem;margin-right:14px}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s}
+.amt{background-size:200% 200%;animation:sh 6s ease infinite}@keyframes sh{50%{background-position:100% 50%}}
 </style></head><body><main id="app"></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -57,16 +76,20 @@ onAuthStateChanged(auth,u=>{user=u;document.body.classList.remove("on");unsubs.f
 try{const h=localStorage.getItem("h");if(h)document.documentElement.style.setProperty("--h",h)}catch(e){}
 const HUES=[45,182,345,150,220];let step=-1;
 const setHue=h=>{document.documentElement.style.setProperty("--h",h);try{localStorage.setItem("h",h)}catch(e){}};
-function login(){$.innerHTML=`<div class="lg"><div class="lt">Amigo Secreto</div><div class="lamp"><svg viewBox="0 0 260 370"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity=".5"/><stop offset="1" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity="0"/></linearGradient></defs>
-<polygon class="cone" points="48,112 182,112 250,356 -20,356" fill="url(#g)"/>
-<ellipse cx="95" cy="352" rx="72" ry="9" fill="#13131a" class="ln" stroke-width="1.5"/>
-<path d="M95 348 L68 240 L115 108" fill="none" stroke="#1f1f27" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="68" cy="240" r="9" fill="#13131a" class="ln" stroke-width="2"/>
-<path d="M45 112 Q45 42 115 42 Q185 42 185 112Z" fill="#1a1a22"/>
-<ellipse cx="115" cy="112" rx="70" ry="9" fill="none" class="ln" stroke-width="2.5"/>
-<g id="cord"><line x1="170" y1="114" x2="170" y2="215" class="ln" stroke-width="2"/><circle cx="170" cy="222" r="9" fill="#13131a" class="ln" stroke-width="2.5"/><circle cx="170" cy="222" r="26" fill="transparent"/></g></svg><div class="hint">↑ Jala el cordón ↑</div></div>
+function confetti(){for(let i=0;i<40;i++){const e=document.createElement("span");e.className="cf";e.textContent=["🎁","✨","🎄","⭐","🎉"][i%5];e.style.cssText=`left:${Math.random()*100}%;animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.6}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
+const av=n=>`<i class="av" style="--a:${[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360}">${esc((n[0]||"?").toUpperCase())}</i>`;
+(()=>{const d=document.createElement("div");d.className="snow";for(let i=0;i<28;i++){const e=document.createElement("span"),z=2+Math.random()*4;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;d.appendChild(e)}document.body.appendChild(d)})();
+const BP=[[122,66],[140,92],[106,108],[156,108],[118,125],[146,138],[88,160],[172,162],[130,160],[100,190],[150,200],[70,225],[190,225],[125,222],[168,182]];
+function login(){$.innerHTML=`<div class="lg"><div class="lt">Amigo Secreto</div><div class="lamp"><svg viewBox="0 0 260 330"><defs><radialGradient id="g"><stop offset="0" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity=".45"/><stop offset="1" style="stop-color:hsl(var(--h) 90% 60%)" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="cone" cx="130" cy="180" rx="170" ry="190" fill="url(#g)"/>
+<rect x="116" y="238" width="28" height="44" rx="3" fill="#3b2a1d"/>
+<polygon class="ln" points="130,128 40,242 220,242" fill="#12301f" stroke-width="2" stroke-linejoin="round"/>
+<polygon class="ln" points="130,82 60,178 200,178" fill="#12301f" stroke-width="2" stroke-linejoin="round"/>
+<polygon class="ln" points="130,38 80,122 180,122" fill="#12301f" stroke-width="2" stroke-linejoin="round"/>
+${BP.map((p,i)=>`<circle class="bulb" style="--i:${i}" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join("")}
+<g id="star"><polygon points="130,6 136,24 156,24 140,35 146,54 130,43 114,54 120,35 104,24 124,24"/><circle cx="130" cy="30" r="28" fill="transparent"/></g></svg><div class="hint">↑ Toca la estrella ⭐ ↑</div></div>
 <div class="lc card"><h1>Bienvenido</h1><p class="mu">Entra con tu cuenta de Google para participar en el amigo secreto 🎁</p><button class="btn" data-a="login">Continuar con Google</button></div></div>`;
-const c=document.getElementById("cord");c.onclick=()=>{c.style.transform="translateY(16px)";setTimeout(()=>c.style.transform="",160);step++;const on=step<HUES.length;document.body.classList.toggle("on",on);if(on)setHue(HUES[step]);else step=-1}}
+const c=document.getElementById("star");c.onclick=()=>{c.style.transform="scale(1.3)";setTimeout(()=>c.style.transform="",180);step++;const on=step<HUES.length;document.body.classList.toggle("on",on);if(on)setHue(HUES[step]);else step=-1}}
 
 async function home(){
 $.innerHTML=`<h1>🎁 Amigo Secreto</h1><p class="mu">${esc(user.email)} · <a href="#" data-a="out">salir</a></p>
@@ -100,9 +123,9 @@ if(ev===false){$.innerHTML=`<div class="card">Este evento no existe. <a href="./
 if(!document.getElementById("hdr")){$.innerHTML=`<div id="hdr"></div><div id="pick"></div><div id="wish"></div><div id="card"></div><div id="adm"></div>`;cardBuilt=false}
 const me=people.find(p=>p.claimedBy===user.uid),isAdmin=ev.adminUid===user.uid;
 q("hdr").innerHTML=`<h1>🎁 ${esc(ev.name)}</h1><p class="mu">${esc(user.email)} · <a href="./">inicio</a> · <a href="#" data-a="hue">🎨 color</a> · <a href="#" data-a="out">salir</a></p>
-<div class="amt">Monto mínimo del regalo<b>S/ ${ev.amount}</b></div>`;
+<div class="amt">🎄 Monto mínimo del regalo<b>S/ ${ev.amount}</b></div><div class="mu" style="margin:12px 2px 0">👥 ${people.filter(p=>p.claimedBy).length} de ${people.length} ya eligieron su nombre</div><div class="bar"><i style="width:${people.length?people.filter(p=>p.claimedBy).length*100/people.length:0}%"></i></div>`;
 // elegir nombre
-q("pick").innerHTML=me?`<div class="card">Hola, <b>${esc(me.name)}</b> 👋</div>`:`<div class="card"><h2>¿Quién eres?</h2><p class="mu">Elige tu nombre (solo una vez).</p>${people.filter(p=>!p.claimedBy).map(p=>`<button class="pick" data-a="claim" data-id="${p.id}">${esc(p.name)}</button>`).join("")||"<p class='mu'>Todos los nombres ya fueron elegidos.</p>"}</div>`;
+q("pick").innerHTML=me?`<div class="card hi">${av(me.name)}<div>Hola, <b>${esc(me.name)}</b> 👋<div class="mu">${ev.drawn?"Rasca tu tarjeta más abajo ✨":"Marca lo que te gustaría recibir 🎯"}</div></div></div>`:`<div class="card"><h2>¿Quién eres?</h2><p class="mu">Elige tu nombre (solo una vez).</p>${people.filter(p=>!p.claimedBy).map(p=>`<button class="pick" data-a="claim" data-id="${p.id}">${av(p.name)}${esc(p.name)}</button>`).join("")||"<p class='mu'>Todos los nombres ya fueron elegidos.</p>"}</div>`;
 // lista de deseos (no se redibuja mientras escribes)
 if(me){const w=q("wish"),typing=w.querySelector("input:focus");
 if(!typing){const items=[...CAT,...(me.custom||[])];
@@ -118,7 +141,7 @@ if(isAdmin)q("adm").innerHTML=`<div class="card"><h2>👑 Organizador</h2>
 <p class="mu">Enlace para compartir:</p><input readonly value="${location.origin+location.pathname}?e=${EID}" onclick="this.select()">
 <button class="btn sm g" data-a="copy">Copiar enlace</button>
 <h2 style="margin-top:16px">Participantes (${people.length})</h2>
-${people.map(p=>`<div class="row" style="padding:4px 0"><span>${p.claimedBy?"✅":"⬜"} ${esc(p.name)}</span>${!ev.drawn&&!p.claimedBy?`<button class="btn sm g" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}
+${people.map(p=>`<div class="row" style="padding:4px 0"><span>${av(p.name)}${esc(p.name)} ${p.claimedBy?"✅":"⏳"}</span>${!ev.drawn&&!p.claimedBy?`<button class="btn sm g" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}
 ${ev.drawn?`<p class="ok">✔ Sorteo realizado. Ni tú puedes ver quién le tocó a quién.</p>`:`<textarea id="np" rows="3" placeholder="Agregar más nombres (uno por línea)"></textarea><button class="btn sm g" data-a="addp">Agregar nombres</button>
 <button class="btn" style="margin-top:14px" data-a="draw">🎲 Hacer el sorteo</button>`}</div>`;
 }
@@ -137,7 +160,7 @@ x.fillStyle="#6b6b7a";x.font="bold 20px system-ui";x.textAlign="center";x.fillTe
 let down=false;
 const sc=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation="destination-out";x.beginPath();x.arc((e.clientX-r.left)*300/r.width,(e.clientY-r.top)*170/r.height,18,0,7);x.fill()};
 const chk=()=>{const d=x.getImageData(0,0,300,170).data;let n=0,t=0;for(let i=3;i<d.length;i+=160){t++;if(d[i]===0)n++}
-if(n/t>.5&&!revealed){revealed=true;c.style.opacity=0;c.style.pointerEvents="none";q("twb").style.display="block";render()}};
+if(n/t>.5&&!revealed){revealed=true;confetti();c.style.opacity=0;c.style.pointerEvents="none";q("twb").style.display="block";render()}};
 c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);sc(e)};
 c.onpointermove=e=>{if(down)sc(e)};
 c.onpointerup=()=>{down=false;chk()};
