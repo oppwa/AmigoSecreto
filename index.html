@@ -82,11 +82,23 @@ main{max-width:720px}
 @media(max-width:390px){.participants-grid{grid-template-columns:1fr}}
 .row.g8{gap:10px;margin:8px 0}
 @media(min-width:640px){.participants-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* BONUS: estilos B1-B4 */
+.env{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:4rem;background:hsl(var(--h) 90% 88%);z-index:2}
+::view-transition-group(regalo){animation-duration:.7s}
+::view-transition-old(regalo){animation:vtO .7s both}::view-transition-new(regalo){animation:vtI .7s both}
+@keyframes vtO{to{transform:scale(.5) rotate(-14deg);opacity:0}}@keyframes vtI{from{transform:scale(.5) rotate(14deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+details.hints{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}details.hints summary{cursor:pointer;font-weight:600}details.hints input{margin:4px 0 8px}
+details.hints summary:focus-visible,.btn:focus-visible,.nav a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.cdv{font:700 1.6rem Georgia,serif;color:var(--ac);margin:4px 0 8px}.bonus-box{margin-top:12px;border-top:1px solid var(--bd);padding-top:10px}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:30;padding:16px}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;text-align:center;max-width:340px;box-shadow:0 10px 30px #0008}.mbox canvas{max-width:100%;border-radius:12px}
+.row.g8{flex-wrap:wrap}
 </style></head><body><main id="app"></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,collection,addDoc,getDoc,getDocs,updateDoc,onSnapshot,query,where,writeBatch,runTransaction,serverTimestamp,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,collection,addDoc,getDoc,getDocs,updateDoc,onSnapshot,query,where,writeBatch,runTransaction,serverTimestamp,arrayUnion,arrayRemove,Timestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 👇 PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Configuración del proyecto > Tus apps > Web)
 const firebaseConfig={apiKey:"AIzaSyBj0r55wT3WbUuq4Y4Iduklkd_wFsMRZws",authDomain:"amigosecreto-9723d.firebaseapp.com",projectId:"amigosecreto-9723d",storageBucket:"amigosecreto-9723d.firebasestorage.app",messagingSenderId:"992566648423",appId:"1:992566648423:web:474af7d2eec7b4cab6bec2"};
@@ -138,7 +150,8 @@ await b.commit();location.href="?e="+r.id;
 }
 const v=id=>document.getElementById(id).value;
 
-function openEvent(){
+function openEvent(){const tick=setInterval(cdTick,1000);unsubs.push(()=>clearInterval(tick));// BONUS: B3
+
 unsubs.push(onSnapshot(doc(db,"events",EID),s=>{ev=s.exists()?s.data():false;render()}));
 unsubs.push(onSnapshot(collection(db,"events",EID,"people"),s=>{people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));render();const mn=people.find(p=>p.claimedBy===user.uid);if(mn&&user.photoURL&&mn.photoURL!==user.photoURL)updateDoc(doc(db,"events",EID,"people",mn.id),{photoURL:user.photoURL,photoUpdatedAt:serverTimestamp()}).catch(e=>console.warn(e))}));
 }
@@ -146,6 +159,32 @@ unsubs.push(onSnapshot(collection(db,"events",EID,"people"),s=>{people=s.docs.ma
 const IC={"Funda de celular":"📱","Peluche":"🧸","Taza":"☕","Audífonos":"🎧","Reloj":"⌚","Billetera":"👛","Termo":"🥤","Perfume":"🌸","Chocolates":"🍫","Polo / casaca":"👕","Libro":"📚","Cargador portátil":"🔋"};
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 const steps=(me,ev)=>{const a=[["Elige tu nombre",!!me],["Arma tu lista",!!me&&(me.wishes||[]).length>0],["Sorteo",!!ev.drawn],["Rasca tu tarjeta",revealed]],c=a.findIndex(x=>!x[1]);return `<div class="steps">${a.map((x,i)=>`<div class="s ${x[1]?"d":i===c?"c":""}"><i>${x[1]?"✓":i+1}</i><span>${x[0]}</span></div>`).join("")}</div>`};
+// BONUS: helpers B1-B5
+const HF=[["hobby","🎯","Hobby"],["color","🎨","Color favorito"],["size","📏","Talla"]];
+const _lib={};const loadLib=u=>_lib[u]||(_lib[u]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>{delete _lib[u];no()};document.head.appendChild(e)}));
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cssHex=c=>{const x=document.createElement("canvas").getContext("2d");x.fillStyle="#ffffff";x.fillStyle=c;return x.fillStyle};
+async function bonusConfetti(){// BONUS: B5
+try{if(reduced())throw 0;if(!window.confetti)await loadLib("https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js");
+const cs=getComputedStyle(document.documentElement),cols=[cs.getPropertyValue("--ac"),cs.getPropertyValue("--ac2"),"#ffffff"].map(cssHex),f=window.confetti;
+f({particleCount:90,spread:80,origin:{y:.6},colors:cols});
+setTimeout(()=>{f({particleCount:50,angle:60,spread:60,origin:{x:0,y:.7},colors:cols});f({particleCount:50,angle:120,spread:60,origin:{x:1,y:.7},colors:cols})},250)}catch(e){confetti()}}
+function revealFx(c,done){// BONUS: B1
+const env=q("env"),rv=document.querySelector(".scr .rv");
+if(!document.startViewTransition||!env||!rv||reduced())return done();
+try{env.style.display="flex";env.style.viewTransitionName="regalo";
+document.startViewTransition(()=>{c.style.transition="none";env.style.display="none";env.style.viewTransitionName="";rv.style.viewTransitionName="regalo";done()})}catch(e){env.style.display="none";done()}}
+const hintsBox=me=>{const h=me.bonus_hints||{};return `<details class="hints"><summary>🔎 Pistas para tu amigo secreto <span class="mu">(opcional)</span></summary>${HF.map(f=>`<label class="mu" for="bh_${f[0]}">${f[1]} ${f[2]}</label><input id="bh_${f[0]}" maxlength="80" value="${esc(h[f[0]]||"")}">`).join("")}<button class="btn sm" data-a="savehints">Guardar pistas</button></details>`};// BONUS: B2
+function bonusHints(t){const e=document.getElementById("th");if(!e)return;const h=(t&&t.bonus_hints)||{},v=HF.filter(f=>h[f[0]]);e.innerHTML=v.length?v.map(f=>`<div class="mu">${f[1]} <b>${esc(h[f[0]])}</b></div>`).join(""):`<div class="mu">Sin pistas aún</div>`}
+const dtLocal=ts=>{if(!ts||!ts.toDate)return"";const d=ts.toDate(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};// BONUS: B3
+const cdBox=()=>{const d=ev.bonus_eventDate&&ev.bonus_eventDate.toDate?ev.bonus_eventDate.toDate():null,pl=/^https:\/\//i.test(ev.bonus_playlistUrl||"")?ev.bonus_playlistUrl:"";if(!d&&!pl)return"";
+return `<div class="card" style="margin:12px 0">${d?`<div class="mu">📅 ${esc(d.toLocaleString("es-PE",{dateStyle:"full",timeStyle:"short"}))}</div><div id="cdv" class="cdv"></div>`:""}${pl?`<a class="btn sm" href="${esc(pl)}" target="_blank" rel="noopener">🎵 Playlist</a>`:""}</div>`};
+const dateBox=()=>`<div class="bonus-box"><label class="mu" for="bd_date">📅 Fecha y hora de la cena</label><input id="bd_date" type="datetime-local" value="${dtLocal(ev.bonus_eventDate)}"><label class="mu" for="bd_pl">🎵 Enlace de playlist (https://…)</label><input id="bd_pl" type="url" maxlength="300" placeholder="https://open.spotify.com/…" value="${esc(ev.bonus_playlistUrl||"")}"><button class="btn sm g" data-a="savedate">Guardar fecha y playlist</button></div>`;
+let cdSeen=false;
+function cdTick(){const e=document.getElementById("cdv");if(!e||!ev||!ev.bonus_eventDate||!ev.bonus_eventDate.toDate)return;const ms=ev.bonus_eventDate.toDate()-Date.now();
+if(ms<=0){e.textContent="¡Es la hora! 🎉";try{if(cdSeen&&!sessionStorage.getItem("cd_"+EID)){sessionStorage.setItem("cd_"+EID,"1");confetti()}}catch(x){}return}
+cdSeen=true;const t=Math.floor(ms/1e3);e.textContent=`${Math.floor(t/86400)}d ${Math.floor(t%86400/3600)}h ${Math.floor(t%3600/60)}m ${t%60}s`}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".modal")?.remove()});// BONUS: B4
 function render(){
 if(ev===null)return;
 if(ev===false){$.innerHTML=`<div class="card">Este evento no existe. <a href="./">Volver</a></div>`;return}
@@ -155,24 +194,24 @@ const nj=people.filter(p=>p.claimedBy).length,nt=people.length;
 q("hdr").innerHTML=`<div class="top"><span class="brand">🎁 Amigo Secreto</span><span class="nav"><a href="./" title="Inicio">🏠</a><a href="#" data-a="hue" title="Cambiar color">🎨</a><a href="#" data-a="out" title="Salir">⎋</a></span></div>
 <div class="hero"><div class="mu">${esc(user.email)}</div><h1>${esc(ev.name)}</h1>
 <div class="stats"><div class="st"><span>Regalo mínimo</span><b>S/ ${ev.amount}</b></div><div class="st"><span>Participantes</span><b>${nj}/${nt}</b></div><div class="st"><span>Sorteo</span><b>${ev.drawn?"✅ Hecho":"⏳ Pendiente"}</b></div></div>
-<div class="bar"><i style="width:${nt?nj*100/nt:0}%"></i></div></div>${steps(me,ev)}`;
+<div class="bar"><i style="width:${nt?nj*100/nt:0}%"></i></div></div>${cdBox()}${steps(me,ev)}`;cdTick();
 // elegir nombre
 q("pick").innerHTML=me?`<div class="card hi">${av(me.name,me.photoURL||user.photoURL)}<div>Hola, <b>${esc(me.name)}</b> 👋<div class="mu">${ev.drawn?"Rasca tu tarjeta más abajo ✨":"Marca lo que te gustaría recibir 🎯"}</div></div></div>`:`<div class="card"><h2>¿Quién eres?</h2><p class="mu">Elige tu nombre (solo una vez).</p>${people.filter(p=>!p.claimedBy).map(p=>`<button class="pick" data-a="claim" data-id="${p.id}">${av(p.name)}${esc(p.name)}</button>`).join("")||"<p class='mu'>Todos los nombres ya fueron elegidos.</p>"}</div>`;
 // lista de deseos (no se redibuja mientras escribes)
 if(me){const w=q("wish"),typing=w.querySelector("input:focus");
-if(!typing){const items=[...CAT,...(me.custom||[])];
+if(!typing&&!w.querySelector("details[open]")){const items=[...CAT,...(me.custom||[])];
 w.innerHTML=`<div class="card"><h2>🎯 Lo que me gustaría recibir <span class="mu">${(me.wishes||[]).length} elegidos</span></h2><div class="chips">${items.map(i=>`<label class="k"><input type="checkbox" data-a="wish" data-w="${esc(i)}" ${(me.wishes||[]).includes(i)?"checked":""}> ${IC[i]||"🎁"} ${esc(i)}</label>`).join("")}
-</div><div class="row" style="margin-top:12px"><input id="nw" placeholder="¿Otra cosa? Agrégala" style="margin:0"><button class="btn sm" data-a="addw">Agregar</button></div></div>`}}
+</div><div class="row" style="margin-top:12px"><input id="nw" placeholder="¿Otra cosa? Agrégala" style="margin:0"><button class="btn sm" data-a="addw">Agregar</button></div>${hintsBox(me)}</div>`}}
 else q("wish").innerHTML="";
 // tarjeta para raspar
 if(me&&ev.drawn&&!cardBuilt){cardBuilt=true;buildCard(me)}
 if(!ev.drawn&&me)q("card").innerHTML=`<div class="card mu" style="text-align:center">⏳ El sorteo aún no se realizó. Vuelve cuando el organizador lo haga.</div>`;
-if(revealed&&target){const t=people.find(p=>p.id===target.id);document.getElementById("tw")&&(document.getElementById("tw").innerHTML=(t&&t.wishes&&t.wishes.length)?t.wishes.map(x=>`<span class="tag">${esc(x)}</span>`).join(""):"<span class='mu'>Aún no eligió qué le gustaría.</span>")}
+if(revealed&&target){const t=people.find(p=>p.id===target.id);bonusHints(t);document.getElementById("tw")&&(document.getElementById("tw").innerHTML=(t&&t.wishes&&t.wishes.length)?t.wishes.map(x=>`<span class="tag">${esc(x)}</span>`).join(""):"<span class='mu'>Aún no eligió qué le gustaría.</span>")}
 q("ros").innerHTML=`<div class="card"><h2>👥 Participantes <span class="mu">${nj} de ${nt} ya entraron</span></h2><div class="participants-grid">${people.map(p=>`<div class="participant">${av(p.name,p.photoURL)}<div class="participant-info"><div class="participant-name">${esc(p.name)}${p.claimedBy===user.uid?" (tú)":""}</div><div class="participant-state ${p.claimedBy?"done":""}">${p.claimedBy?"✓ Ya entró":"◷ Pendiente"}</div></div>${isAdmin&&!ev.drawn&&!p.claimedBy?`<button class="btn sm g" aria-label="Eliminar ${esc(p.name)}" data-a="del" data-id="${p.id}">✕</button>`:""}</div>`).join("")}</div></div>`;
 // panel admin
-if(isAdmin)q("adm").innerHTML=`<div class="card"><h2>👑 Organizador</h2>
+if(isAdmin&&!q("adm").querySelector("input:focus,textarea:focus"))q("adm").innerHTML=`<div class="card"><h2>👑 Organizador</h2>
 <p class="mu">Enlace para compartir:</p><input readonly value="${location.origin+location.pathname}?e=${EID}" onclick="this.select()">
-<div class="row g8"><button class="btn sm g" data-a="copy">📋 Copiar enlace</button><button class="btn sm" data-a="wa">💬 Compartir por WhatsApp</button></div>
+<div class="row g8"><button class="btn sm g" data-a="copy">📋 Copiar enlace</button><button class="btn sm" data-a="wa">💬 Compartir por WhatsApp</button><button class="btn sm g" data-a="qr">▦ Mostrar QR</button></div>${dateBox()}
 ${ev.drawn?`<p class="ok">✔ Sorteo realizado. Ni tú puedes ver quién le tocó a quién.</p>`:`<textarea id="np" rows="3" placeholder="Agregar más nombres (uno por línea)"></textarea><button class="btn sm g" data-a="addp">Agregar nombres</button>
 <button class="btn" style="margin-top:14px" data-a="draw">🎲 Hacer el sorteo</button>`}</div>`;
 }
@@ -183,15 +222,15 @@ const s=await getDoc(doc(db,"events",EID,"assign",me.id));
 if(!s.exists()){q("card").innerHTML=`<div class="card mu">No se encontró tu asignación.</div>`;return}
 target={id:s.data().targetId,name:s.data().targetName};
 q("card").innerHTML=`<div class="card" style="text-align:center"><h2>Tu amigo secreto es…</h2><p class="mu">Rasca la tarjeta 👇</p>
-<div class="scr"><div class="rv">${av(target.name,(people.find(p=>p.id===target.id)||{}).photoURL)}<b>${esc(target.name)}</b><span class="mu">Regalo mínimo S/ ${ev.amount}</span></div><canvas id="cv" width="300" height="170"></canvas></div>
-<div id="twb" style="display:none"><h2>Lo que le gustaría 🎯</h2><div id="tw"></div></div></div>`;
+<div class="scr"><div class="rv">${av(target.name,(people.find(p=>p.id===target.id)||{}).photoURL)}<b>${esc(target.name)}</b><span class="mu">Regalo mínimo S/ ${ev.amount}</span></div><canvas id="cv" width="300" height="170"></canvas><div class="env" id="env" aria-hidden="true">🎁</div></div>
+<div id="twb" style="display:none"><div id="th" style="margin-bottom:12px"></div><h2>Lo que le gustaría 🎯</h2><div id="tw"></div></div></div>`;
 const c=q("cv"),x=c.getContext("2d"),g=x.createLinearGradient(0,0,300,170);
 g.addColorStop(0,"#b8b8c4");g.addColorStop(.5,"#e6e6ee");g.addColorStop(1,"#a5a5b3");x.fillStyle=g;x.fillRect(0,0,300,170);
 x.fillStyle="#6b6b7a";x.font="bold 20px system-ui";x.textAlign="center";x.fillText("✨ RASCA AQUÍ ✨",150,92);
 let down=false;
 const sc=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation="destination-out";x.beginPath();x.arc((e.clientX-r.left)*300/r.width,(e.clientY-r.top)*170/r.height,18,0,7);x.fill()};
 const chk=()=>{const d=x.getImageData(0,0,300,170).data;let n=0,t=0;for(let i=3;i<d.length;i+=160){t++;if(d[i]===0)n++}
-if(n/t>.5&&!revealed){revealed=true;confetti();c.style.opacity=0;c.style.pointerEvents="none";q("twb").style.display="block";render()}};
+if(n/t>.5&&!revealed){revealed=true;bonusConfetti();revealFx(c,()=>{c.style.opacity=0;c.style.pointerEvents="none";q("twb").style.display="block";render()})}};
 c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);sc(e)};
 c.onpointermove=e=>{if(down)sc(e)};
 c.onpointerup=()=>{down=false;chk()};
@@ -204,6 +243,19 @@ login:()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.messag
 out:()=>signOut(auth),hue(){const i=(HUES.indexOf(Number(getComputedStyle(document.documentElement).getPropertyValue("--h")))+1)%HUES.length;setHue(HUES[i])},create,
 async claim(el){if(people.some(p=>p.claimedBy===user.uid))return;const r=doc(db,"events",EID,"people",el.dataset.id);
 try{await runTransaction(db,async t=>{const s=await t.get(r);if(s.data().claimedBy)throw Error("Ese nombre ya fue elegido.");t.update(r,{claimedBy:user.uid,photoURL:user.photoURL||null,displayName:user.displayName||null})})}catch(e){alert(e.message)}},
+async savehints(){// BONUS: B2
+const me=people.find(p=>p.claimedBy===user.uid);if(!me)return;const bonus_hints={};HF.forEach(f=>{bonus_hints[f[0]]=(q("bh_"+f[0]).value||"").trim().slice(0,80)});
+try{await updateDoc(doc(db,"events",EID,"people",me.id),{bonus_hints,bonus_hintsUpdatedAt:serverTimestamp()});toast("Pistas guardadas ✅")}catch(e){toast("No se pudieron guardar las pistas")}},
+async savedate(){// BONUS: B3
+const d=q("bd_date").value,u=q("bd_pl").value.trim();if(u&&!/^https:\/\//i.test(u))return toast("La playlist debe empezar con https://");
+try{await updateDoc(doc(db,"events",EID),{bonus_eventDate:d?Timestamp.fromDate(new Date(d)):null,bonus_playlistUrl:u||null});toast("Guardado ✅")}catch(e){toast("No se pudo guardar")}},
+async qr(){// BONUS: B4
+try{await loadLib("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js")}catch(e){return toast("No se pudo cargar el QR")}
+const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-label","Código QR del evento");
+m.innerHTML=`<div class="mbox"><h2>QR del evento</h2><canvas id="qrc"></canvas><div class="row g8"><button class="btn sm" data-m="dl">⬇ Descargar PNG</button><button class="btn sm g" data-m="x">Cerrar</button></div></div>`;document.body.appendChild(m);
+try{await window.QRCode.toCanvas(m.querySelector("#qrc"),location.origin+location.pathname+"?e="+EID,{width:260,margin:2})}catch(e){m.remove();return toast("No se pudo cargar el QR")}
+m.onclick=e=>{const k=e.target.dataset.m;if(k==="x"||e.target===m)m.remove();if(k==="dl"){const a=document.createElement("a");a.href=m.querySelector("#qrc").toDataURL("image/png");a.download="qr-amigo-secreto.png";a.click()}};
+m.querySelector("[data-m=x]").focus()},
 async wish(el){const me=people.find(p=>p.claimedBy===user.uid);await updateDoc(doc(db,"events",EID,"people",me.id),{wishes:el.checked?arrayUnion(el.dataset.w):arrayRemove(el.dataset.w)})},
 async addw(){const i=q("nw"),t=i.value.trim();if(!t)return;const me=people.find(p=>p.claimedBy===user.uid);i.value="";
 await updateDoc(doc(db,"events",EID,"people",me.id),{wishes:arrayUnion(t),custom:arrayUnion(t)});const w=q("wish");w.innerHTML="";render()},
@@ -216,7 +268,7 @@ async draw(){if(people.length<3)return alert("Se necesitan al menos 3 participan
 if(!confirm("¿Hacer el sorteo? Ya no se podrán agregar ni quitar participantes."))return;
 let perm;do{perm=shuffle(people)}while(perm.some((p,i)=>p.id===people[i].id));
 const b=writeBatch(db);people.forEach((p,i)=>b.set(doc(db,"events",EID,"assign",p.id),{targetId:perm[i].id,targetName:perm[i].name}));
-b.update(doc(db,"events",EID),{drawn:true});await b.commit()}
+b.update(doc(db,"events",EID),{drawn:true});await b.commit();bonusConfetti()}
 };
 $.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.type==="checkbox")return;e.preventDefault();acts[el.dataset.a]?.(el)});
 $.addEventListener("change",e=>{if(e.target.dataset.a==="wish")acts.wish(e.target)});
